@@ -1,33 +1,26 @@
 # Fairfruit TV
 
-Once my linkfree repository, now my nekoweb repository.
+This repo builds the personal site at [fairfruit.tv](https://fairfruit.tv) and the copy at [fairfruit.nekoweb.org](https://fairfruit.nekoweb.org). SvelteKit renders the static site, and the posts page loads the `fairfruit.tv` Bluesky feed in the browser.
 
-## Development
+## Work on the site
 
-This project uses [SvelteKit](https://kit.svelte.dev/) with [adapter-static](https://github.com/sveltejs/kit/tree/main/packages/adapter-static) for static site generation, and [Bun](https://bun.sh/) as the runtime and package manager.
+Install Bun, then run these commands from the repo root. Edit pages in `src/routes/` and put static files in `static/`.
 
-```bash
-bun install      # install dependencies
-bun run dev      # start dev server
-bun run build    # build static site to build/
-bun run preview  # preview built site
-```
+| Command | What it does |
+|---|---|
+| `bun install --frozen-lockfile` | Installs dependencies using `bun.lock`. |
+| `bun run dev` | Starts the local dev server. |
+| `bun test` | Runs the tests, including archive and filter tests. |
+| `bun run check` | Runs the Svelte checks. |
+| `bun run build` | Builds the site into `./build/`. |
+| `bun run preview` | Serves the result after a build. |
 
-## Posts
+If `/posts/` fails to load, check the browser's request to the public Bluesky API. The rest of the site does not need that feed. The archive can show posts before the total page count is known. [bsky.js](src/lib/features/bsky.js) holds the archive limits and cache settings.
 
-The first usable page renders after its Bluesky batch arrives. The remaining archive loads in the background, and pagination shows `loading...` until the page total is known. Next becomes available when another page of matching posts has arrived. Pages, filters and individual-post links share the same five-minute author-feed cache.
+## Publish the site
 
-Date filters include both boundary days. Latest retains newest-first order, and Top retains its existing oldest-first order. The sidebar has five posts per page and excludes reposts. The archive retains its existing limit of 750 raw feed entries.
+The [Forgejo deployment workflow](.forgejo/workflows/deploy.yml) runs on pushes to `main` and can also be started manually. It tests and builds the site, updates `gh-pages` for the GitHub mirror and uploads the same output to Nekoweb. The Pages domain comes from [static/CNAME](static/CNAME). Both sites receive only `./build/`, which does not include the source README.
 
-```bash
-bun test
-bun run check
-```
+A failed publish step shows which destination to check in the workflow log. The Nekoweb upload uses `NEKOWEB_API_KEY` and `NEKOWEB_ENCRYPTION_KEY` from the Forgejo Actions secrets.
 
-## Publishing
-
-The site is published at [fairfruit.tv](https://fairfruit.tv) and [Nekoweb](https://fairfruit.nekoweb.org).
-
-## Credits
-
-This was once based on the [Minimal Pastel](https://github.com/MichaelBarney/LinkFree/tree/master/Templates/Minimal%20Pastel) linkfree template, but so much has changed that I'm not sure what's left of it.
+The site started from the [Minimal Pastel](https://github.com/MichaelBarney/LinkFree/tree/master/Templates/Minimal%20Pastel) template.
